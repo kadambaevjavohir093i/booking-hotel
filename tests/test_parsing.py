@@ -40,7 +40,19 @@ def test_defaults_when_omitted():
     request = parse_request("Hotel Uzbekistan, Tashkent")
     assert request.nights == 1
     assert request.beds == 1
+    # "N days" with no date means starting today.
+    assert request.checkin_date == date.today()
+
+
+def test_default_checkin_offset_is_configurable():
+    request = parse_request("Hotel Uzbekistan, Tashkent", default_offset_days=1)
     assert request.checkin_date == date.today() + timedelta(days=1)
+
+
+def test_days_from_today():
+    request = parse_request("Hyatt Regency Tashkent, 3 days, 2 beds")
+    assert request.checkin_date == date.today()
+    assert request.checkout_date == date.today() + timedelta(days=3)
 
 
 def test_checkout_follows_nights():

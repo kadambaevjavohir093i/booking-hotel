@@ -62,6 +62,10 @@ class ParseError(ValueError):
     """The message did not contain enough to search with."""
 
 
+# "3 days" with no date means "starting today" — that is how people phrase it.
+DEFAULT_CHECKIN_OFFSET_DAYS = 0
+
+
 @dataclass
 class BookingRequest:
     """A search the user has asked for, with the gaps filled by defaults."""
@@ -71,11 +75,14 @@ class BookingRequest:
     beds: int = 1
     rooms: int = 1
     checkin: date | None = None
+    default_offset_days: int = DEFAULT_CHECKIN_OFFSET_DAYS
 
     @property
     def checkin_date(self) -> date:
-        """Check-in, defaulting to tomorrow when the user did not say."""
-        return self.checkin or (date.today() + timedelta(days=1))
+        """Check-in, defaulting to today when the user did not name a date."""
+        if self.checkin:
+            return self.checkin
+        return date.today() + timedelta(days=self.default_offset_days)
 
     @property
     def checkout_date(self) -> date:
@@ -183,7 +190,9 @@ def _tidy_address(text: str) -> str:
     return text.strip(" ,;:-–—")
 
 
-def parse_request(message: str) -> BookingRequest:
+def parse_request(
+    message: str, *, default_offset_days: int = DEFAULT_CHECKIN_OFFSET_DAYS
+) -> BookingRequest:
     """Parse a free-form request. Raises :class:`ParseError` if no address is left."""
     if not message or not message.strip():
         raise ParseError("empty message")
@@ -204,6 +213,7 @@ def parse_request(message: str) -> BookingRequest:
         beds=beds or 1,
         rooms=rooms or 1,
         checkin=checkin,
+        default_offset_days=default_offset_days,
     )
     # More beds than rooms can hold is fine; fewer is not what the user meant.
     if request.rooms > request.beds:

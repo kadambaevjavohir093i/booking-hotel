@@ -11,6 +11,7 @@ from ..config import Settings
 from .base import Hotel, HotelProvider, SearchQuery, SearchResult
 from .deeplink import DeepLinkProvider
 from .demand_api import DemandApiProvider
+from .ratehawk import RateHawkProvider
 
 __all__ = [
     "Hotel",
@@ -19,12 +20,19 @@ __all__ = [
     "SearchResult",
     "DeepLinkProvider",
     "DemandApiProvider",
+    "RateHawkProvider",
     "build_provider",
 ]
 
 
 def build_provider(settings: Settings) -> HotelProvider:
-    """Pick the best provider the current configuration supports."""
+    """Pick the best provider the current configuration supports.
+
+    RateHawk wins when configured because it is the only backend that can
+    complete a booking rather than just describe one.
+    """
+    if settings.ratehawk_enabled:
+        return RateHawkProvider(settings)
     if settings.demand_api_enabled:
         return DemandApiProvider(settings)
     return DeepLinkProvider(settings)
