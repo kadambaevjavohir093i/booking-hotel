@@ -1,0 +1,8 @@
+# Aider loads these files read-only at startup. The instructions live in
+# AGENTS.md, which every AI on this repo shares: edit that, not this.
+# To write back to the brain, /add brain/STATUS.md brain/LOG.md during the session.
+read:
+  - AGENTS.md
+  - brain/STATUS.md
+  - brain/DECISIONS.md
+  - brain/LOG.md

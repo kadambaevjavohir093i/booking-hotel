@@ -258,7 +258,8 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-79 tests, all against a mocked transport so none of them spend money. Beyond
+96 tests, all offline. The 79 bot tests run against a mocked transport so
+none of them spend money; the rest check the AI brain (below). Beyond
 parsing and link building they pin down the things that must not be wrong:
 that a price increase aborts *before* the paying call, that a card-requiring
 rate is refused, that dry run never reaches `finish`, that status polling stops
@@ -283,6 +284,15 @@ bot/
     demand_api.py Booking.com Demand API v3
     ratehawk.py  RateHawk / ETG API v3 — search, book, pay, cancel
 ```
+
+## Working on this repo with AI
+
+Several AIs work on this project in turn: Claude, Codex, Gemini, Cursor,
+Copilot, chat AIs in the browser. They share one brain: `AGENTS.md` holds the
+rules every one of them reads, and `brain/` holds the shared memory (status,
+decisions, a log of every session). See [`brain/README.md`](brain/README.md)
+for how to use it, including how to hand the project to a chat AI that can't
+see the repo.
 
 ## Third-party services
 
